@@ -46,7 +46,7 @@ A production-ready video recommendation system with AI-powered auto-tagging for 
 ### Auto-Tagging Pipeline
 - **Visual Analysis**: CLIP-based classification for genres and moods
 - **Audio Analysis**: Speech-to-text (Whisper) + audio classification
-- **Text Analysis**: LLM-powered (GPT-4) content understanding
+- **Text Analysis**: LLM-powered content understanding via Groq
 - **Content Moderation**: Safety filtering for NSFW, violence, hate speech
 
 ### Recommendation System
@@ -191,11 +191,18 @@ VideoRecommender/
 
 ## Configuration
 
-Create a `.env` file:
+Create a `.env` file from the provided example:
+
+```bash
+cp .env.example .env
+# Edit .env with your API keys
+```
+
+Required environment variables:
 
 ```bash
 # API Keys
-OPENAI_API_KEY=sk-your-key-here
+GROQ_API_KEY=gsk_your_groq_api_key_here  # Get from https://console.groq.com/
 
 # Database URLs
 QDRANT_URL=http://localhost:6333
@@ -203,7 +210,7 @@ REDIS_URL=redis://localhost:6379
 DATABASE_URL=postgresql://admin:secret123@localhost:5432/videorecommender
 
 # Model Settings
-EMBEDDING_DIM=256
+EMBEDDING_DIM=512
 BATCH_SIZE=32
 ```
 
@@ -217,7 +224,7 @@ BATCH_SIZE=32
 | **ML Framework** | PyTorch |
 | **Video Processing** | OpenCV + FFmpeg |
 | **Speech-to-Text** | Whisper |
-| **LLM** | OpenAI GPT-4 |
+| **LLM** | Groq |
 | **API** | FastAPI |
 | **Orchestration** | Docker Compose |
 
