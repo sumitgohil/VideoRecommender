@@ -1,0 +1,144 @@
+services:
+  # ============ Core Infrastructure ============
+  qdrant:
+    image: qdrant/qdrant:v1.11.0
+    container_name: videorecommender_qdrant
+    ports:
+      - "6333:6333"
+      - "6334:6334"
+    volumes:
+      - qdrant_data:/qdrant/storage
+    environment:
+      - QDRANT__SERVICE__GRPC_PORT=6334
+    networks:
+      - videorecommender_network
+
+  redis:
+    image: redis:7-alpine
+    container_name: videorecommender_redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    command: redis-server --appendonly yes
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+    networks:
+      - videorecommender_network
+
+  postgres:
+    image: postgres:15-alpine
+    container_name: videorecommender_postgres
+    environment:
+      POSTGRES_DB: videorecommender
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: secret123
+      LANG: C.UTF-8
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U admin -d videorecommender"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    networks:
+      - videorecommender_network
+
+  # ============ Backend Service ============
+  api:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    container_name: videorecommender_api
+    ports:
+      - "8000:8000"
+    depends_on:
+      - qdrant
+      - redis
+      - postgres
+    environment:
+      - QDRANT_URL=http://qdrant:6333
+      - REDIS_URL=redis://redis:6379
+      - DATABASE_URL=postgresql://admin:secret123@postgres:5432/videorecommender
+      - GROQ_API_KEY=${GROQ_API_KEY:-}
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+      - ENVIRONMENT=development
+    volumes:
+      - ../:/app
+      - ../data:/app/data
+    command: uvicorn src.api.main:app --host 0.0.0.0 --port 8000 --reload
+    networks:
+      - videorecommender_network
+
+  worker:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    container_name: videorecommender_worker
+    depends_on:
+      - qdrant
+      - redis
+      - postgres
+    environment:
+      - QDRANT_URL=http://qdrant:6333
+      - REDIS_URL=redis://redis:6379
+      - DATABASE_URL=postgresql://admin:secret123@postgres:5432/videorecommender
+      - GROQ_API_KEY=${GROQ_API_KEY:-}
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+    volumes:
+      - ../:/app
+      - ../data:/app/data
+    command: python -m src.ingestion.batch_processor
+    networks:
+      - videorecommender_network
+
+  # ============ Monitoring (Optional) ============
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: videorecommender_prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+    networks:
+      - videorecommender_network
+    profiles:
+      - monitoring
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: videorecommender_grafana
+    ports:
+      - "3001:3000"
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=admin123
+    volumes:
+      - grafana_data:/var/lib/grafana
+    depends_on:
+      - prometheus
+    networks:
+      - videorecommender_network
+    profiles:
+      - monitoring
+
+volumes:
+  qdrant_data:
+  redis_data:
+  postgres_data:
+  prometheus_data:
+  grafana_data:
+
+networks:
+  videorecommender_network:
+    driver: bridge

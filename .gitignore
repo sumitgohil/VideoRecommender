@@ -1,0 +1,233 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+*.whl
+.pytest_cache/
+.coverage
+.pytype
+.hypothesis/
+
+# Virtual environments
+venv/
+env/
+ENV/
+env.bak/
+venv.bak/
+.venv/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+*.sublime-project
+*.sublime-workspace
+.spyderproject
+.spyproject
+
+# Environment & Secrets
+.env
+.env.local
+.env.*.local
+.envrc
+*.key
+*.pem
+secrets/
+credentials/
+*.creds
+
+# AI/LLM Related
+.claude/
+.claude-projects/
+.claude-plans/
+plan.md
+*plan*.md
+
+# Model caches and API
+.openai/
+.groq/
+.huggingface/
+.cache/
+.model_cache/
+models/
+*.safetensors
+*.gguf
+*.bin
+index.*
+
+# Data - User content and processed files
+data/raw/*
+data/processed/*
+data/sample/*
+data/users/*.json
+data/analysis_results.json
+data/test/*
+data/tmp/
+data/input/*
+data/sample_videos/*
+data/users/*
+data/analysis_results.json
+data/test/*
+data/tmp/*
+data/input/*
+data/sample_videos/*
+data/users/*
+data/analysis_results.json
+data/test/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+!data/sample/.gitkeep
+
+# Model checkpoints
+checkpoints/
+runs/
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.pb
+*.h5
+*.pkl
+*.pickle
+
+# Logs
+*.log
+logs/
+*.log.*
+log/
+out/
+err/
+
+# Testing outputs
+tmp/
+temp/
+*.tmp
+/tmp/
+*.json.bak
+*_output.json
+*_results.json
+test_*.json
+
+# Docker
+docker/.env
+docker-compose.override.yml
+
+# Qdrant
+qdrant_data/
+qdrant/storage/
+
+# Redis
+redis_data/
+redis/dump.rdb
+
+# PostgreSQL
+postgres_data/
+*.sql
+*.sqlite
+*.sqlite3
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+.Icon
+._*
+
+# Thumbnails
+._*
+
+# Coverage
+htmlcov/
+.tox/
+.nox/
+coverage.xml
+*.cover
+.hypothesis/
+.pytest_cache/
+
+# Jupyter Notebook
+.ipynb_checkpoints/
+*.ipynb
+.jupyter_cache/
+
+# Pyre
+.pyre/
+.pytype/
+
+# mypy
+.mypy_cache/
+.dmypy.json
+dmypy.json
+
+# Ruff
+.ruff_cache/
+
+# PEP 582
+.pep582-cache/
+
+# Environments
+.poetry/
+.poetry.lock
+Pipfile.lock
+pdm.lock
+pdm.build
+.venv
+pipenv.dotenv
+
+# Terraform
+*.tfstate
+*.tfstate.*
+.terraform/
+terraform.tfstate
+terraform.tfvars
+.terraform.lock.hcl
+
+# Ansible
+*.retry
+*.vault_pass
+
+# Locally synced files (from JetBrains IDEs)
+.idea/
+
+# Generated documentation
+docs/_build/
+docs/site/
+
+# Node / Web UI
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.npm
+.eslintoutput
+dist/
+build/
+
+# Application specific
+feature_store/
+mlruns/
+experiments/
+outputs/
+wandb/
+weights/
+artifacts/

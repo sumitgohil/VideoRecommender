@@ -1,0 +1,54 @@
+# Core ML
+torch>=2.4.0
+torchvision>=0.19.0
+transformers>=4.46.0
+sentence-transformers>=3.0.0
+numpy>=2.0.0
+
+# LLM (Groq is recommended - 100x cheaper than OpenAI)
+groq>=0.4.0
+openai>=1.12.0  # Optional fallback
+
+# Video Processing
+opencv-python>=4.10.0
+ffmpeg-python>=0.2.0
+moviepy>=1.0.3
+
+# Audio Processing
+librosa>=0.10.0
+openai-whisper>=20231117
+pydub>=0.25.0
+
+# NLP
+openai>=1.12.0
+spacy>=3.8.0
+
+# Vector & Feature Stores
+qdrant-client==1.11.0
+feast>=0.38.0
+redis>=5.0.0
+
+# API & Serving
+fastapi>=0.115.0
+uvicorn>=0.32.0
+pydantic>=2.9.0
+python-multipart>=0.0.9
+
+# Data
+pandas>=2.2.0
+polars>=0.20.0
+
+# Monitoring
+prometheus-client>=0.21.0
+
+# Utilities
+python-dotenv>=1.0.0
+pyyaml>=6.0.0
+tqdm>=4.66.0
+requests>=2.32.0
+pillow>=10.0.0
+
+# Testing
+pytest>=8.0.0
+pytest-asyncio>=0.23.0
+httpx>=0.27.0

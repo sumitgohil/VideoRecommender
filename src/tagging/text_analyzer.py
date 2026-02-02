@@ -1,0 +1,465 @@
+"""Text analysis using transcript processing and LLM-based classification."""
+from typing import Dict, List, Optional, Any
+import json
+import re
+
+from ..utils.config import config
+from ..utils.logger import get_logger
+
+logger = get_logger(__name__)
+
+
+class TextTagger:
+    """
+    Analyze text transcripts for content classification and keyword extraction.
+
+    Default: Uses Groq (10-50x faster, 100x cheaper than OpenAI)
+    Fallback: OpenAI if GROQ_API_KEY not set
+    """
+
+    def __init__(
+        self,
+        openai_api_key: Optional[str] = None,
+        groq_api_key: Optional[str] = None,
+        use_groq: bool = True
+    ):
+        """
+        Initialize text tagger.
+
+        Args:
+            openai_api_key: OpenAI API key (fallback, not recommended)
+            groq_api_key: Groq API key (recommended, default)
+            use_groq: Whether to use Groq (default: True)
+        """
+        self.groq_api_key = groq_api_key or config.groq_api_key
+        self.openai_api_key = openai_api_key or config.openai_api_key
+        self.use_groq = use_groq
+
+        # Try Groq first (recommended)
+        if self.use_groq and self.groq_api_key:
+            try:
+                from .groq_analyzer import GroqTextAnalyzer
+                self.groq_analyzer = GroqTextAnalyzer(api_key=self.groq_api_key)
+                self.analyzer_type = "groq"
+                logger.info("Using Groq for text analysis (fast & cheap!)")
+            except ImportError:
+                logger.warning("Groq not available, falling back to OpenAI")
+                self.groq_analyzer = None
+        else:
+            self.groq_analyzer = None
+
+        # Fallback to OpenAI (only if Groq is not available)
+        self.api_key = self.openai_api_key
+
+        # Only initialize OpenAI if Groq is not available
+        if not self.groq_analyzer:
+            self.use_llm = bool(self.api_key)
+
+            if self.use_llm:
+                try:
+                    import openai
+                    self.openai_client = openai.OpenAI(api_key=self.api_key)
+                    self.analyzer_type = "openai"
+                    logger.warning("Using OpenAI (consider using Groq for 100x cost savings)")
+                except ImportError:
+                    logger.warning("OpenAI library not installed. Using keyword-based classification.")
+                    self.use_llm = False
+                    self.openai_client = None
+                    self.analyzer_type = "keyword"
+            else:
+                self.openai_client = None
+                self.analyzer_type = "keyword"
+                logger.info("Text tagger running in keyword-only mode")
+        else:
+            # Groq is available, don't initialize OpenAI
+            self.openai_client = None
+            self.use_llm = True
+
+        # Genre keywords for pattern matching
+        self.genre_keywords = {
+            "music": ["music", "song", "singing", "concert", "band", "guitar",
+                     "piano", "singer", "album", "rhythm", "melody", "lyrics"],
+            "news": ["news", "breaking", "report", "journalist", "update",
+                    "political", "election", "government", "world", "today"],
+            "comedy": ["funny", "joke", "laugh", "hilarious", "comedy", "humor",
+                      "standup", "comedian", "parody", "satire"],
+            "sports": ["sport", "game", "score", "team", "player", "coach",
+                      "match", "championship", "win", "tournament", "athlete"],
+            "cooking": ["cook", "recipe", "ingredient", "food", "chef", "kitchen",
+                       "bake", "dish", "meal", "cooking", "restaurant"],
+            "tech": ["tech", "software", "app", "computer", "phone", "device",
+                    "code", "programming", "digital", "internet", "gadget"],
+            "fitness": ["fitness", "workout", "exercise", "gym", "training",
+                       "muscle", "weight", "health", "cardio", "yoga"],
+            "fashion": ["fashion", "style", "outfit", "wear", "clothing", "brand",
+                       "design", "model", "trend", "makeup", "beauty"],
+            "travel": ["travel", "trip", "vacation", "hotel", "flight", "beach",
+                      "destination", "tour", "adventure", "country", "visit"],
+            "education": ["learn", "study", "course", "lesson", "student", "teacher",
+                         "school", "university", "education", "tutorial", "explain"]
+        }
+
+        # Mood keywords
+        self.mood_keywords = {
+            "happy": ["happy", "joy", "love", "smile", "laugh", "fun", "excited",
+                     "wonderful", "amazing", "great", "celebrate"],
+            "emotional": ["emotional", "touching", "moving", "heart", "tears",
+                         "emotional", "sad", "crying", "touching", "poignant"],
+            "inspirational": ["inspire", "motivate", "dream", "believe", "success",
+                             "achieve", "goal", "overcome", "strength", "courage"],
+            "exciting": ["exciting", "thrill", "adrenaline", "action", "intense",
+                        "dramatic", "suspense", "climax", "shocking"],
+            "relaxed": ["calm", "peaceful", "relax", "chill", "quiet", "gentle",
+                       "soft", "soothing", "meditation", "zen"]
+        }
+
+    async def analyze_async(
+        self,
+        transcript: str,
+        captions: Optional[str] = None,
+        use_llm: bool = True
+    ) -> Dict[str, Any]:
+        """
+        Analyze transcript for content classification (async version).
+
+        Args:
+            transcript: Video transcript text
+            captions: Optional caption text
+            use_llm: Whether to use LLM for classification
+
+        Returns:
+            Dictionary with genres, moods, and topics
+        """
+        result = {
+            "genres": {},
+            "moods": {},
+            "topics": [],
+            "language": "unknown",
+            "sentiment": "neutral",
+            "analyzer": self.analyzer_type
+        }
+
+        if not transcript:
+            return result
+
+        # Detect language
+        result["language"] = self.detect_language(transcript)
+
+        # Use Groq if available (recommended)
+        if self.analyzer_type == "groq" and self.groq_analyzer and use_llm and len(transcript) > 20:
+            try:
+                llm_result = await self.groq_analyzer.classify_content(transcript, captions)
+                result.update(llm_result)
+                result["analyzer"] = "groq"
+                return result
+            except Exception as e:
+                logger.warning(f"Groq classification failed: {e}. Using fallback.")
+
+        # Use OpenAI if available (fallback)
+        if self.analyzer_type == "openai" and use_llm and len(transcript) > 50:
+            try:
+                llm_result = self._classify_with_llm(transcript, captions)
+                result.update(llm_result)
+                result["analyzer"] = "openai"
+                return result
+            except Exception as e:
+                logger.warning(f"OpenAI classification failed: {e}. Using fallback.")
+
+        # Fallback to keyword-based classification
+        result["genres"] = self._classify_by_keywords(transcript, self.genre_keywords)
+        result["moods"] = self._classify_by_keywords(transcript, self.mood_keywords)
+        result["topics"] = self._extract_topics(transcript)
+        result["sentiment"] = self._analyze_sentiment(transcript)
+        result["analyzer"] = "keyword"
+
+        return result
+
+    def analyze(
+        self,
+        transcript: str,
+        captions: Optional[str] = None,
+        use_llm: bool = True
+    ) -> Dict[str, Any]:
+        """
+        Analyze transcript for content classification (synchronous wrapper).
+
+        Args:
+            transcript: Video transcript text
+            captions: Optional caption text
+            use_llm: Whether to use LLM for classification
+
+        Returns:
+            Dictionary with genres, moods, and topics
+        """
+        import asyncio
+
+        # If we have Groq analyzer, run async event loop
+        if self.analyzer_type == "groq" and self.groq_analyzer and use_llm and len(transcript) > 20:
+            try:
+                loop = asyncio.new_event_loop()
+                try:
+                    result = loop.run_until_complete(self.analyze_async(transcript, captions, use_llm))
+                    return result
+                finally:
+                    loop.close()
+            except Exception as e:
+                logger.warning(f"Async Groq failed: {e}. Using fallback.")
+                # Fall through to keyword-based
+
+        # Synchronous fallback (keyword-based or OpenAI)
+        result = {
+            "genres": {},
+            "moods": {},
+            "topics": [],
+            "language": "unknown",
+            "sentiment": "neutral",
+            "analyzer": "keyword"
+        }
+
+        if not transcript:
+            return result
+
+        # Detect language
+        result["language"] = self.detect_language(transcript)
+
+        # Use OpenAI if available (fallback)
+        if self.analyzer_type == "openai" and use_llm and len(transcript) > 50:
+            try:
+                llm_result = self._classify_with_llm(transcript, captions)
+                result.update(llm_result)
+                result["analyzer"] = "openai"
+                return result
+            except Exception as e:
+                logger.warning(f"OpenAI classification failed: {e}. Using fallback.")
+
+        # Fallback to keyword-based classification
+        result["genres"] = self._classify_by_keywords(transcript, self.genre_keywords)
+        result["moods"] = self._classify_by_keywords(transcript, self.mood_keywords)
+        result["topics"] = self._extract_topics(transcript)
+        result["sentiment"] = self._analyze_sentiment(transcript)
+
+        return result
+
+    def detect_language(self, text: str) -> str:
+        """Detect language from text (simple heuristic)."""
+        if not text:
+            return "unknown"
+
+        # Check for common language patterns
+        if re.search(r'[àáâãäåæçèéêëìíîïðñòóôõöøùúûüýþ]', text):
+            return "eu"  # European language
+
+        # Check for non-ASCII characters
+        non_ascii = sum(1 for c in text if ord(c) > 127)
+        if non_ascii > len(text) * 0.3:
+            return "non_english"
+
+        return "en"
+
+    def _classify_by_keywords(
+        self,
+        text: str,
+        keyword_dict: Dict[str, List[str]]
+    ) -> Dict[str, float]:
+        """
+        Classify text using keyword matching.
+
+        Args:
+            text: Text to analyze
+            keyword_dict: Dictionary of category -> keywords
+
+        Returns:
+            Dictionary of category scores
+        """
+        text_lower = text.lower()
+        scores = {}
+
+        for category, keywords in keyword_dict.items():
+            matches = sum(1 for kw in keywords if kw in text_lower)
+            # Normalize by text length
+            score = min(1.0, matches / (len(text.split()) * 0.1 + 1))
+            scores[category] = score
+
+        return scores
+
+    def _extract_topics(self, text: str, max_topics: int = 5) -> List[str]:
+        """Extract main topics from text."""
+        # Simple noun phrase extraction
+        words = re.findall(r'\b[a-z]{4,}\b', text.lower())
+
+        # Count and return top words as topics
+        from collections import Counter
+        counter = Counter(words)
+
+        # Filter out very common words
+        stopwords = {
+            'this', 'that', 'with', 'from', 'they', 'have', 'been', 'their',
+            'what', 'when', 'where', 'there', 'would', 'could', 'should'
+        }
+
+        topics = [w for w, _ in counter.most_common(max_topics * 2)
+                 if w not in stopwords][:max_topics]
+
+        return topics
+
+    def _analyze_sentiment(self, text: str) -> str:
+        """Analyze sentiment of text."""
+        positive_words = [
+            'good', 'great', 'amazing', 'wonderful', 'love', 'happy',
+            'best', 'beautiful', 'excellent', 'perfect'
+        ]
+        negative_words = [
+            'bad', 'terrible', 'awful', 'hate', 'worst', 'ugly',
+            'horrible', 'sad', 'pain', 'problem'
+        ]
+
+        text_lower = text.lower()
+
+        positive_count = sum(1 for w in positive_words if w in text_lower)
+        negative_count = sum(1 for w in negative_words if w in text_lower)
+
+        if positive_count > negative_count * 1.5:
+            return "positive"
+        elif negative_count > positive_count * 1.5:
+            return "negative"
+        return "neutral"
+
+    def _classify_with_llm(
+        self,
+        transcript: str,
+        captions: Optional[str] = None
+    ) -> Dict[str, Any]:
+        """
+        Use GPT-4 for text classification.
+
+        Args:
+            transcript: Video transcript
+            captions: Optional captions
+
+        Returns:
+            Classification results
+        """
+        if not self.openai_client:
+            return {}
+
+        # Truncate transcript if too long
+        max_chars = 4000
+        truncated = transcript[:max_chars]
+
+        prompt = f"""Analyze this video transcript for content classification.
+
+Transcript:
+{truncated}
+
+{"Captions: " + captions[:500] if captions else ""}
+
+Respond with a JSON object containing:
+{{
+    "genres": {{"music": 0.0-1.0, "news": 0.0-1.0, "comedy": 0.0-1.0, ...}},
+    "moods": {{"happy": 0.0-1.0, "emotional": 0.0-1.0, "exciting": 0.0-1.0, ...}},
+    "topics": ["topic1", "topic2", ...],
+    "sentiment": "positive|negative|neutral",
+    "language": "detected language"
+}}
+
+Only include genres with score > 0.3 and moods with score > 0.3.
+Limit to top 5 genres and 5 moods."""
+
+        try:
+            response = self.openai_client.chat.completions.create(
+                model="gpt-4o-mini",
+                messages=[{"role": "user", "content": prompt}],
+                temperature=0.0,
+                response_format={"type": "json_object"}
+            )
+
+            result = json.loads(response.choices[0].message.content)
+            logger.info("LLM classification successful")
+            return result
+
+        except Exception as e:
+            logger.error(f"LLM classification error: {e}")
+            return {}
+
+    def extract_keywords(self, text: str, max_keywords: int = 15) -> List[str]:
+        """
+        Extract important keywords from text.
+
+        Args:
+            text: Text to analyze
+            max_keywords: Maximum keywords to return
+
+        Returns:
+            List of keywords
+        """
+        # Remove URLs, mentions, special chars
+        cleaned = re.sub(r'http\S+|@\w+|[^\w\s]', ' ', text)
+
+        # Tokenize
+        words = re.findall(r'\b[a-z]{3,}\b', cleaned.lower())
+
+        # Filter stopwords
+        stopwords = {
+            'the', 'and', 'for', 'are', 'but', 'not', 'you', 'all', 'can',
+            'had', 'her', 'was', 'one', 'our', 'out', 'has', 'have', 'been',
+            'this', 'that', 'with', 'from', 'they', 'their', 'what', 'when',
+            'where', 'there', 'would', 'could', 'should', 'about', 'which'
+        }
+
+        filtered = [w for w in words if w not in stopwords]
+
+        # Count and return top
+        from collections import Counter
+        counter = Counter(filtered)
+
+        return [w for w, _ in counter.most_common(max_keywords)]
+
+    def summarize(self, text: str, max_length: int = 150) -> str:
+        """
+        Create a brief summary of text.
+
+        Args:
+            text: Text to summarize
+            max_length: Maximum character length
+
+        Returns:
+            Summary string
+        """
+        if not text:
+            return ""
+
+        # Simple extractive summary - take first and last sentences
+        sentences = re.split(r'[.!?]+', text)
+
+        if len(sentences) <= 2:
+            return text[:max_length]
+
+        summary = sentences[0].strip()
+        if len(summary) < max_length and len(sentences) > 1:
+            summary += "... " + sentences[-1].strip()
+
+        return summary[:max_length] + "..." if len(summary) > max_length else summary
+
+    def analyze_video(self, video_path: str, audio_tagger=None) -> Dict[str, Any]:
+        """
+        Analyze video by first getting transcript from audio.
+
+        Args:
+            video_path: Path to video file
+            audio_tagger: AudioTagger instance for transcription
+
+        Returns:
+            Text analysis results
+        """
+        transcript = ""
+
+        if audio_tagger:
+            audio_result = audio_tagger.transcribe(video_path)
+            transcript = audio_result.get("text", "")
+
+        return self.analyze(transcript)
+
+
+def create_text_tagger(**kwargs) -> TextTagger:
+    """Factory function to create TextTagger instance."""
+    return TextTagger(**kwargs)
