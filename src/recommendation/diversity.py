@@ -1,6 +1,5 @@
 """Diversity filters for recommendation variety."""
 from typing import List, Dict, Any, Set
-import random
 
 from ..utils.config import config
 from ..utils.logger import get_logger
@@ -54,20 +53,22 @@ class DiversityFilter:
         if not candidates:
             return []
 
-        # Determine if we should inject exploration
-        use_exploration = random.random() < self.factor
-
-        if use_exploration:
-            logger.debug("Injecting exploration into recommendations")
+        # Deterministic exploration: avoids random shifts between identical requests.
+        if self.factor > 0:
             candidates = self._inject_exploration(candidates, user_profile)
 
         # Apply diversity constraints
         filtered = []
+        selected_ids: Set[str] = set()
         genre_counts: Dict[str, int] = {}
         creator_ids: Set[str] = set()
         mood_counts: Dict[str, int] = {}
 
         for candidate in candidates:
+            candidate_id = str(candidate.get("video_id") or candidate.get("id") or "")
+            if candidate_id and candidate_id in selected_ids:
+                continue
+
             # Check if we should add this candidate
             if self._passes_diversity_filter(
                 candidate,
@@ -76,6 +77,8 @@ class DiversityFilter:
                 mood_counts
             ):
                 filtered.append(candidate)
+                if candidate_id:
+                    selected_ids.add(candidate_id)
 
                 # Update counts
                 self._update_counts(candidate, genre_counts, creator_ids, mood_counts)
@@ -85,7 +88,16 @@ class DiversityFilter:
 
         # If we don't have enough, fill from remaining
         if len(filtered) < num_recommendations:
-            remaining = [c for c in candidates if c not in filtered]
+            remaining = []
+            for c in candidates:
+                c_id = str(c.get("video_id") or c.get("id") or "")
+                if c_id and c_id in selected_ids:
+                    continue
+                remaining.append(c)
+                if c_id:
+                    selected_ids.add(c_id)
+                if len(filtered) + len(remaining) >= num_recommendations:
+                    break
             filtered.extend(remaining[:num_recommendations - len(filtered)])
 
         return filtered[:num_recommendations]
@@ -180,11 +192,12 @@ class DiversityFilter:
             mood_overlap = len(user_moods & rec_moods) / max(len(user_moods), 1)
 
             if genre_overlap < 0.3 or mood_overlap < 0.3:
-                # Boost score for exploration candidates
+                # Gentle exploration boost scaled by factor to preserve relevance.
                 candidate = candidate.copy()
                 candidate["exploration_boost"] = True
                 candidate["original_score"] = candidate.get("score", 0.5)
-                candidate["score"] = min(1.0, candidate["score"] * 1.2)
+                boost = 1.0 + (0.25 * self.factor)
+                candidate["score"] = min(1.0, candidate["score"] * boost)
                 exploration_candidates.append(candidate)
 
         # Merge exploration candidates back into main list

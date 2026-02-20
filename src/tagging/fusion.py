@@ -8,6 +8,299 @@ from ..utils.logger import get_logger
 logger = get_logger(__name__)
 
 
+class EnhancedTagFusion:
+    """
+    Enhanced multi-modal tag fusion combining all enriched signals.
+
+    Fuses data from:
+    - Basic visual/audio/text analysis
+    - Enhanced visual analysis (aesthetics, pace, keyframes, scenes, faces, text)
+    - Enhanced audio analysis (music, effects, quality, voice, segments)
+    - Content understanding (entities, activities, narrative)
+    - Video quality assessment
+    """
+
+    def __init__(
+        self,
+        visual_weight: float = 0.3,
+        audio_weight: float = 0.2,
+        text_weight: float = 0.2,
+        content_weight: float = 0.15,
+        quality_weight: float = 0.15,
+        confidence_threshold: float = 0.3
+    ):
+        """
+        Initialize enhanced tag fusion module.
+
+        Args:
+            visual_weight: Weight for visual classifications
+            audio_weight: Weight for audio classifications
+            text_weight: Weight for text classifications
+            content_weight: Weight for content understanding
+            quality_weight: Weight for quality metrics
+            confidence_threshold: Minimum score for tags to be included
+        """
+        self.visual_weight = visual_weight
+        self.audio_weight = audio_weight
+        self.text_weight = text_weight
+        self.content_weight = content_weight
+        self.quality_weight = quality_weight
+        self.confidence_threshold = confidence_threshold
+
+        # Normalize weights
+        total = visual_weight + audio_weight + text_weight + content_weight + quality_weight
+        self.visual_weight /= total
+        self.audio_weight /= total
+        self.text_weight /= total
+        self.content_weight /= total
+        self.quality_weight /= total
+
+        logger.info(f"EnhancedTagFusion weights - visual: {self.visual_weight:.2f}, "
+                   f"audio: {self.audio_weight:.2f}, text: {self.text_weight:.2f}, "
+                   f"content: {self.content_weight:.2f}, quality: {self.quality_weight:.2f}")
+
+    def fuse_all_signals(
+        self,
+        basic_visual: Optional[Dict[str, Dict[str, float]]] = None,
+        basic_audio: Optional[Dict[str, Dict[str, float]]] = None,
+        basic_text: Optional[Dict[str, Dict[str, float]]] = None,
+        enhanced_visual: Optional[Dict[str, Any]] = None,
+        enhanced_audio: Optional[Dict[str, Any]] = None,
+        content_understanding: Optional[Dict[str, Any]] = None,
+        quality_assessment: Optional[Dict[str, Any]] = None
+    ) -> Dict[str, Any]:
+        """
+        Fuse all multi-modal signals into comprehensive analysis result.
+
+        Args:
+            basic_visual: Basic visual classification results
+            basic_audio: Basic audio classification results
+            basic_text: Basic text classification results
+            enhanced_visual: Enhanced visual analysis results
+            enhanced_audio: Enhanced audio analysis results
+            content_understanding: Content understanding results
+            quality_assessment: Video quality assessment results
+
+        Returns:
+            Comprehensive fused analysis with version 2.0 schema
+        """
+        result = {
+            "video_id": "",
+            "analysis_version": "2.0",
+            "tags": {
+                "genres": {},
+                "moods": {},
+                "topics": []
+            },
+            "visual_analysis": {},
+            "audio_analysis": {},
+            "content_understanding": {},
+            "quality_metrics": {},
+            "embeddings": {},
+            "recommendation_features": {}
+        }
+
+        # 1. Fuse basic tags
+        result["tags"] = self._fuse_basic_tags(basic_visual, basic_audio, basic_text)
+
+        # 2. Add enhanced visual analysis
+        if enhanced_visual:
+            result["visual_analysis"] = enhanced_visual.get("visual_analysis", enhanced_visual)
+
+        # 3. Add enhanced audio analysis
+        if enhanced_audio:
+            result["audio_analysis"] = enhanced_audio.get("audio_analysis", enhanced_audio)
+
+        # 4. Add content understanding
+        if content_understanding:
+            cu = content_understanding.get("content_understanding", content_understanding)
+            result["content_understanding"] = {
+                "entities": cu.get("entities", {}),
+                "activities": cu.get("activities", []),
+                "narrative_structure": cu.get("narrative_structure", {}),
+                "content_type": cu.get("content_type", {}),
+                "topics": cu.get("topics", []),
+                "keywords": cu.get("keywords", [])
+            }
+
+        # 5. Add quality metrics
+        if quality_assessment:
+            result["quality_metrics"] = quality_assessment.get("quality_metrics", quality_assessment)
+
+        # 6. Generate recommendation features
+        result["recommendation_features"] = self._generate_recommendation_features(result)
+
+        return result
+
+    def _fuse_basic_tags(
+        self,
+        visual: Optional[Dict[str, Dict[str, float]]],
+        audio: Optional[Dict[str, Dict[str, float]]],
+        text: Optional[Dict[str, Dict[str, float]]]
+    ) -> Dict[str, Dict[str, float]]:
+        """Fuse basic tags from all modalities."""
+        result = {
+            "genres": {},
+            "moods": {},
+            "topics": []
+        }
+
+        visual = visual or {}
+        audio = audio or {}
+        text = text or {}
+
+        # Fuse genres
+        result["genres"] = self._fuse_category(
+            visual.get("genres", {}),
+            audio.get("genres", {}),
+            text.get("genres", {})
+        )
+
+        # Fuse moods
+        result["moods"] = self._fuse_category(
+            visual.get("moods", {}),
+            audio.get("audio_moods", audio.get("moods", {})),
+            text.get("moods", {})
+        )
+
+        # Topics
+        topics = text.get("topics", [])
+        result["topics"] = topics[:10]
+
+        return result
+
+    def _fuse_category(
+        self,
+        visual: Dict[str, float],
+        audio: Dict[str, float],
+        text: Dict[str, float]
+    ) -> Dict[str, float]:
+        """Fuse a single category from all modalities."""
+        fused = {}
+
+        all_tags = set(visual.keys()) | set(audio.keys()) | set(text.keys())
+
+        for tag in all_tags:
+            score = 0.0
+            score += visual.get(tag, 0.0) * self.visual_weight
+            score += audio.get(tag, 0.0) * self.audio_weight
+            score += text.get(tag, 0.0) * self.text_weight
+
+            if score >= self.confidence_threshold:
+                fused[tag] = round(score, 3)
+
+        return fused
+
+    def _generate_recommendation_features(self, result: Dict[str, Any]) -> Dict[str, Any]:
+        """Generate features for recommendation ranking."""
+        features = {
+            "engagement_score": 0.5,
+            "production_value": 0.5,
+            "content_quality": 0.5,
+            "technical_quality": 0.5,
+            "aesthetic_score": 0.5,
+            "pace_score": 0.5,
+            "narrative_score": 0.5
+        }
+
+        # Extract from quality metrics
+        quality = result.get("quality_metrics", {})
+        if quality:
+            features["technical_quality"] = quality.get("overall_score", 0.5)
+            features["production_value"] = quality.get("overall_production_value", 0.5)
+            features["content_quality"] = quality.get("overall_content_quality", 0.5)
+
+        # Extract from visual analysis
+        visual = result.get("visual_analysis", {})
+        if visual:
+            aesthetics = visual.get("aesthetics", {})
+            if aesthetics:
+                features["aesthetic_score"] = 0.7  # Could be derived from color palette, lighting, etc.
+
+            pace = visual.get("pace", {})
+            if pace:
+                features["pace_score"] = pace.get("energy_level", 0.5)
+
+        # Extract from content understanding
+        content = result.get("content_understanding", {})
+        if content:
+            narrative = content.get("narrative_structure", {})
+            if narrative and narrative.get("has_intro") and narrative.get("has_outro"):
+                features["narrative_score"] = 0.8
+
+        # Calculate overall engagement score
+        features["engagement_score"] = (
+            features["production_value"] * 0.3 +
+            features["content_quality"] * 0.3 +
+            features["aesthetic_score"] * 0.2 +
+            features["pace_score"] * 0.1 +
+            features["narrative_score"] * 0.1
+        )
+
+        return features
+
+    def create_tag_summary(
+        self,
+        fused_result: Dict[str, Any],
+        max_per_category: int = 3
+    ) -> str:
+        """Create a human-readable summary of fused results."""
+        summary_parts = []
+
+        # Top genres
+        genres = fused_result.get("tags", {}).get("genres", {})
+        if genres:
+            top_genres = sorted(genres.items(), key=lambda x: x[1], reverse=True)[:max_per_category]
+            genres_str = ", ".join([g for g, _ in top_genres])
+            summary_parts.append(f"Genres: {genres_str}")
+
+        # Top moods
+        moods = fused_result.get("tags", {}).get("moods", {})
+        if moods:
+            top_moods = sorted(moods.items(), key=lambda x: x[1], reverse=True)[:max_per_category]
+            moods_str = ", ".join([m for m, _ in top_moods])
+            summary_parts.append(f"Moods: {moods_str}")
+
+        # Content type
+        content = fused_result.get("content_understanding", {})
+        if content:
+            content_type = content.get("content_type", {}).get("primary_type", "unknown")
+            if content_type != "unknown":
+                summary_parts.append(f"Type: {content_type}")
+
+        # Quality tier
+        quality = fused_result.get("quality_metrics", {})
+        if quality:
+            tier = quality.get("quality_tier", "")
+            if tier:
+                summary_parts.append(f"Quality: {tier}")
+
+        return " | ".join(summary_parts)
+
+    def rank_tags(
+        self,
+        fused_result: Dict[str, Any],
+        top_k: int = 5
+    ) -> Dict[str, List[tuple]]:
+        """Get top-k tags for each category from fused result."""
+        ranked = {}
+
+        tags = fused_result.get("tags", {})
+
+        for category, tag_dict in tags.items():
+            if isinstance(tag_dict, dict):
+                sorted_tags = sorted(
+                    tag_dict.items(),
+                    key=lambda x: x[1],
+                    reverse=True
+                )
+                ranked[category] = sorted_tags[:top_k]
+            elif isinstance(tag_dict, list):
+                ranked[category] = [(item, 1.0) for item in tag_dict[:top_k]]
+
+        return ranked
+
+
 class TagFusion:
     """
     Fuse tags from multiple modalities (visual, audio, text) into final tags.

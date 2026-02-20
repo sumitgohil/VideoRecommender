@@ -1,6 +1,6 @@
 """Visual analysis using CLIP for video tagging."""
 from pathlib import Path
-from typing import List, Dict, Tuple, Optional
+from typing import List, Dict, Tuple, Optional, Union, Any
 import numpy as np
 from PIL import Image
 import cv2
@@ -23,10 +23,15 @@ class VisualTagger:
     Analyze video frames using CLIP for genre and mood classification.
     """
 
+    _clip_cache: Dict[Tuple[str, str], Tuple[Optional[Any], Optional[Any]]] = {}
+    _detector_cache: Dict[Tuple[str, str, float], Optional["ObjectDetector"]] = {}
+
     def __init__(
         self,
         model_name: str = "openai/clip-vit-base-patch32",
-        device: Optional[str] = None
+        device: Optional[str] = None,
+        enable_object_detection: bool = True,
+        yolo_model_size: str = "nano"
     ):
         """
         Initialize visual tagger with CLIP model.
@@ -34,28 +39,57 @@ class VisualTagger:
         Args:
             model_name: HuggingFace model name
             device: Device to run inference on
+            enable_object_detection: Whether to enable YOLO object detection
+            yolo_model_size: YOLO model size (nano, small, medium)
         """
         self.device = device or config.device
+        self.enable_object_detection = enable_object_detection
 
         if not TRANSFORMERS_AVAILABLE:
             logger.warning("transformers not installed. Visual tagging will be limited.")
             self.model = None
             self.processor = None
         else:
-            try:
-                logger.info(f"Loading CLIP model: {model_name}")
-                self.model = CLIPModel.from_pretrained(model_name).to(self.device)
-                self.processor = CLIPProcessor.from_pretrained(model_name)
-                self.model.eval()
-                logger.info("CLIP model loaded successfully")
-            except Exception as e:
-                logger.error(f"Failed to load CLIP model: {e}")
-                self.model = None
-                self.processor = None
+            cache_key = (model_name, self.device)
+            cached = self._clip_cache.get(cache_key)
+            if cached:
+                self.model, self.processor = cached
+            else:
+                try:
+                    logger.info(f"Loading CLIP model: {model_name}")
+                    self.model = CLIPModel.from_pretrained(model_name).to(self.device)
+                    self.processor = CLIPProcessor.from_pretrained(model_name)
+                    self.model.eval()
+                    self._clip_cache[cache_key] = (self.model, self.processor)
+                    logger.info("CLIP model loaded successfully")
+                except Exception as e:
+                    logger.error(f"Failed to load CLIP model: {e}")
+                    self.model = None
+                    self.processor = None
 
         # Prompts for classification
         self.genre_prompts = config.genre_prompts
         self.mood_prompts = config.mood_prompts
+
+        # Initialize object detector
+        self.object_detector = None
+        if enable_object_detection:
+            detector_key = (yolo_model_size, self.device, float(config.yolo_confidence_threshold))
+            cached_detector = self._detector_cache.get(detector_key)
+            if detector_key in self._detector_cache:
+                self.object_detector = cached_detector
+            else:
+                try:
+                    self.object_detector = ObjectDetector(
+                        model_size=yolo_model_size,
+                        confidence_threshold=float(config.yolo_confidence_threshold),
+                        device=self.device
+                    )
+                    self._detector_cache[detector_key] = self.object_detector
+                    logger.info("Object detection enabled")
+                except Exception as e:
+                    logger.warning(f"Object detection not available: {e}")
+                    self._detector_cache[detector_key] = None
 
     def sample_frames(
         self,
@@ -266,10 +300,19 @@ class VisualTagger:
 
             with torch.no_grad():
                 image_features = self.model.get_image_features(**inputs)
+                # transformers version differences: sometimes we receive a tensor,
+                # sometimes an output object carrying `image_embeds`.
+                if not isinstance(image_features, torch.Tensor):
+                    if hasattr(image_features, "image_embeds"):
+                        image_features = image_features.image_embeds
+                    elif hasattr(image_features, "last_hidden_state"):
+                        image_features = image_features.last_hidden_state
 
             # Average across frames and normalize
             embedding = image_features.mean(dim=0).cpu().numpy()
-            embedding = embedding / np.linalg.norm(embedding)
+            norm = np.linalg.norm(embedding)
+            if norm > 0:
+                embedding = embedding / norm
 
             return embedding
 
@@ -323,19 +366,30 @@ class VisualTagger:
         cap.release()
         return scene_changes
 
-    def extract_objects(self, frames: List[Image.Image]) -> List[str]:
+    def extract_objects(
+        self,
+        frames: List[Image.Image],
+        return_details: bool = False
+    ) -> Union[List[str], Dict[str, any]]:
         """
-        Extract common objects from frames (placeholder for object detection).
+        Extract common objects from frames using YOLO.
 
         Args:
             frames: List of PIL Images
+            return_details: If True, return detailed dict
 
         Returns:
-            List of detected object labels
+            List of object labels or detailed dict
         """
-        # TODO: Integrate YOLO or similar object detection
-        # For now, return empty list
-        return []
+        if self.object_detector is None:
+            return [] if not return_details else {}
+
+        try:
+            result = self.object_detector.detect_frames(frames)
+            return result if return_details else result["objects"]
+        except Exception as e:
+            logger.error(f"Object detection failed: {e}")
+            return [] if not return_details else {}
 
     def get_video_duration(self, video_path: str) -> float:
         """Get video duration in seconds."""
@@ -381,6 +435,122 @@ class VisualTagger:
 
         cap.release()
         return info
+
+
+class ObjectDetector:
+    """Object detection using YOLOv8 for video content analysis."""
+
+    def __init__(
+        self,
+        model_size: str = "yolov8n.pt",
+        confidence_threshold: float = 0.3,
+        device: Optional[str] = None
+    ):
+        """
+        Initialize YOLO object detector.
+
+        Args:
+            model_size: yolov8n.pt (nano), yolov8s.pt (small), yolov8m.pt (medium)
+            confidence_threshold: Minimum confidence for detections
+            device: Device to run on ('cpu', 'cuda', 'mps')
+        """
+        self.confidence_threshold = confidence_threshold
+        self.device = device or config.device
+
+        self.model_sizes = {
+            'nano': 'yolov8n.pt',
+            'small': 'yolov8s.pt',
+            'medium': 'yolov8m.pt',
+            'large': 'yolov8l.pt',
+            'xlarge': 'yolov8x.pt'
+        }
+
+        self.coco_classes = {
+            0: 'person', 1: 'bicycle', 2: 'car', 3: 'motorcycle', 4: 'airplane',
+            5: 'bus', 6: 'train', 7: 'truck', 8: 'boat', 9: 'traffic light',
+            10: 'fire hydrant', 11: 'stop sign', 12: 'parking meter', 13: 'bench',
+            14: 'bird', 15: 'cat', 16: 'dog', 17: 'horse', 18: 'sheep', 19: 'cow',
+            20: 'elephant', 21: 'bear', 22: 'zebra', 23: 'giraffe', 24: 'backpack',
+            25: 'umbrella', 26: 'handbag', 27: 'tie', 28: 'suitcase', 29: 'frisbee',
+            30: 'skis', 31: 'snowboard', 32: 'sports ball', 33: 'kite', 34: 'baseball bat',
+            35: 'baseball glove', 36: 'skateboard', 37: 'surfboard', 38: 'tennis racket',
+            39: 'bottle', 40: 'wine glass', 41: 'cup', 42: 'fork', 43: 'knife',
+            44: 'spoon', 45: 'bowl', 46: 'banana', 47: 'apple', 48: 'sandwich',
+            49: 'orange', 50: 'broccoli', 51: 'carrot', 52: 'hot dog', 53: 'pizza',
+            54: 'donut', 55: 'cake', 56: 'chair', 57: 'couch', 58: 'potted plant',
+            59: 'bed', 60: 'dining table', 61: 'toilet', 62: 'tv', 63: 'laptop',
+            64: 'mouse', 65: 'remote', 66: 'keyboard', 67: 'cell phone', 68: 'microwave',
+            69: 'oven', 70: 'toaster', 71: 'sink', 72: 'refrigerator', 73: 'book',
+            74: 'clock', 75: 'vase', 76: 'scissors', 77: 'teddy bear', 78: 'hair drier',
+            79: 'toothbrush'
+        }
+
+        self.model = None
+        self._load_model(model_size)
+
+    def _load_model(self, model_size: str):
+        """Load YOLO model, downloading if necessary."""
+        try:
+            from ultralytics import YOLO
+
+            if model_size in self.model_sizes:
+                model_path = self.model_sizes[model_size]
+            else:
+                model_path = model_size
+
+            logger.info(f"Loading YOLO model: {model_path}")
+            self.model = YOLO(model_path)
+            logger.info("YOLO model loaded successfully")
+
+        except ImportError:
+            logger.error("ultralytics not installed. Run: pip install ultralytics")
+        except Exception as e:
+            logger.error(f"Failed to load YOLO model: {e}")
+
+    def detect_frames(
+        self,
+        frames: List[Image.Image]
+    ) -> Dict[str, any]:
+        """
+        Detect objects in frames.
+
+        Args:
+            frames: List of PIL Images
+
+        Returns:
+            Dict with object labels, counts, and details
+        """
+        if self.model is None:
+            return {"objects": [], "object_counts": {}, "total_detections": 0}
+
+        all_detections = []
+        object_counts = {}
+
+        for frame in frames:
+            results = self.model(
+                frame,
+                conf=self.confidence_threshold,
+                verbose=False
+            )
+
+            for result in results:
+                if result.boxes is not None:
+                    for box in result.boxes:
+                        cls_id = int(box.cls[0])
+                        conf = float(box.conf[0])
+                        label = self.coco_classes.get(cls_id, f"class_{cls_id}")
+
+                        object_counts[label] = object_counts.get(label, 0) + 1
+                        all_detections.append({
+                            "label": label,
+                            "confidence": conf
+                        })
+
+        return {
+            "objects": list(object_counts.keys()),
+            "object_counts": object_counts,
+            "total_detections": len(all_detections)
+        }
 
 
 def create_visual_tagger(**kwargs) -> VisualTagger:

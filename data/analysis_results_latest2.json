@@ -1,0 +1,398 @@
+[
+  {
+    "video_name": "a4790347bf58ce6034429e9856c8c743.mp4",
+    "video_path": "data/sample_videos/a4790347bf58ce6034429e9856c8c743.mp4",
+    "status": "success",
+    "error": null,
+    "safe": true,
+    "genres": {},
+    "moods": {},
+    "topics": [
+      "relationships",
+      "personality",
+      "dating"
+    ],
+    "keywords": [
+      "relationships",
+      "personality",
+      "dating",
+      "good",
+      "know",
+      "your",
+      "say",
+      "hypothetically",
+      "okay",
+      "girls"
+    ],
+    "objects": [
+      "tie",
+      "person",
+      "chair"
+    ],
+    "timings": {
+      "visual_s": 1.334,
+      "audio_s": 4.76,
+      "audio_extract_s": 0.213,
+      "audio_transcribe_s": 3.991,
+      "audio_features_s": 0.555,
+      "audio_classify_s": 0.0,
+      "text_s": 0.523,
+      "moderation_s": 0.757,
+      "embedding_s": 0.286,
+      "total_s": 7.661
+    }
+  },
+  {
+    "video_name": "download - 2023-08-09T015905.061.mp4",
+    "video_path": "data/sample_videos/download - 2023-08-09T015905.061.mp4",
+    "status": "success",
+    "error": null,
+    "safe": true,
+    "genres": {
+      "music": 0.365,
+      "entertainment": 0.323
+    },
+    "moods": {
+      "happy": 0.485
+    },
+    "topics": [
+      "bollywood",
+      "music"
+    ],
+    "keywords": [
+      "bollywood",
+      "music"
+    ],
+    "objects": [
+      "person"
+    ],
+    "timings": {
+      "visual_s": 1.062,
+      "audio_s": 4.308,
+      "audio_extract_s": 0.176,
+      "audio_transcribe_s": 4.128,
+      "audio_features_s": 0.003,
+      "audio_classify_s": 0.0,
+      "text_s": 0.348,
+      "moderation_s": 0.696,
+      "embedding_s": 0.272,
+      "total_s": 6.685
+    }
+  },
+  {
+    "video_name": "\u0906\u0927\u0940 \u0930\u093e\u0924 \u0915\u094b \u0915\u094c\u0928 Piano \u092c\u091c\u093e \u0930\u0939\u093e \u0939\u0948 The Others Horror movie explained hindi _movieexplanation _shorts(720P_HD).mp4",
+    "video_path": "data/sample_videos/\u0906\u0927\u0940 \u0930\u093e\u0924 \u0915\u094b \u0915\u094c\u0928 Piano \u092c\u091c\u093e \u0930\u0939\u093e \u0939\u0948 The Others Horror movie explained hindi _movieexplanation _shorts(720P_HD).mp4",
+    "status": "success",
+    "error": null,
+    "safe": true,
+    "genres": {
+      "mystery": 0.32
+    },
+    "moods": {
+      "suspenseful": 0.36
+    },
+    "topics": [
+      "piano",
+      "music room",
+      "mystery"
+    ],
+    "keywords": [
+      "piano",
+      "music room",
+      "mystery"
+    ],
+    "objects": [
+      "wine glass",
+      "person"
+    ],
+    "timings": {
+      "visual_s": 1.087,
+      "audio_s": 11.571,
+      "audio_extract_s": 0.153,
+      "audio_transcribe_s": 11.414,
+      "audio_features_s": 0.004,
+      "audio_classify_s": 0.0,
+      "text_s": 0.599,
+      "moderation_s": 0.679,
+      "embedding_s": 0.261,
+      "total_s": 14.197
+    }
+  },
+  {
+    "video_name": "ee82c4adc8a3baae31a0f8a7113c5fbb.mp4",
+    "video_path": "data/sample_videos/ee82c4adc8a3baae31a0f8a7113c5fbb.mp4",
+    "status": "success",
+    "error": null,
+    "safe": true,
+    "genres": {},
+    "moods": {},
+    "topics": [],
+    "keywords": [],
+    "objects": [
+      "person",
+      "tie"
+    ],
+    "timings": {
+      "visual_s": 1.129,
+      "audio_s": 1.948,
+      "audio_extract_s": 0.139,
+      "audio_transcribe_s": 1.807,
+      "audio_features_s": 0.003,
+      "audio_classify_s": 0.0,
+      "text_s": 0.0,
+      "moderation_s": 0.655,
+      "embedding_s": 0.237,
+      "total_s": 3.97
+    }
+  },
+  {
+    "video_name": "0213733deed161101e89a0a9654c5467.mp4",
+    "video_path": "data/sample_videos/0213733deed161101e89a0a9654c5467.mp4",
+    "status": "success",
+    "error": null,
+    "safe": true,
+    "genres": {
+      "music": 0.335
+    },
+    "moods": {
+      "aggressive": 0.32
+    },
+    "topics": [
+      "rap music",
+      "aggressive performance"
+    ],
+    "keywords": [
+      "rap music",
+      "aggressive performance",
+      "face",
+      "don",
+      "care",
+      "barely",
+      "wait",
+      "hit",
+      "him",
+      "snap"
+    ],
+    "objects": [
+      "person"
+    ],
+    "timings": {
+      "visual_s": 1.191,
+      "audio_s": 4.08,
+      "audio_extract_s": 0.183,
+      "audio_transcribe_s": 3.893,
+      "audio_features_s": 0.004,
+      "audio_classify_s": 0.0,
+      "text_s": 0.379,
+      "moderation_s": 0.689,
+      "embedding_s": 0.233,
+      "total_s": 6.572
+    }
+  },
+  {
+    "video_name": "\u0939\u0935\u0947\u0932\u0940 \u092e\u0947\u0902 \u0939\u0948 \u092c\u0942\u0922\u093c\u0940 \u0914\u0930\u0924 \u0915\u093e \u0938\u093e\u092f\u093e The Others Horror movie explained Hindi _movieexplain  _hunarmovies(720P_HD).mp4",
+    "video_path": "data/sample_videos/\u0939\u0935\u0947\u0932\u0940 \u092e\u0947\u0902 \u0939\u0948 \u092c\u0942\u0922\u093c\u0940 \u0914\u0930\u0924 \u0915\u093e \u0938\u093e\u092f\u093e The Others Horror movie explained Hindi _movieexplain  _hunarmovies(720P_HD).mp4",
+    "status": "success",
+    "error": null,
+    "safe": true,
+    "genres": {
+      "thriller": 0.32
+    },
+    "moods": {
+      "suspenseful": 0.36,
+      "scary": 0.32
+    },
+    "topics": [
+      "family",
+      "supernatural",
+      "house"
+    ],
+    "keywords": [
+      "family",
+      "supernatural",
+      "house"
+    ],
+    "objects": [
+      "person"
+    ],
+    "timings": {
+      "visual_s": 1.122,
+      "audio_s": 11.797,
+      "audio_extract_s": 0.159,
+      "audio_transcribe_s": 11.633,
+      "audio_features_s": 0.005,
+      "audio_classify_s": 0.0,
+      "text_s": 0.558,
+      "moderation_s": 0.703,
+      "embedding_s": 0.337,
+      "total_s": 14.517
+    }
+  },
+  {
+    "video_name": "10 \u0938\u093e\u0932 \u0915\u0940 \u0909\u092e\u094d\u0930 \u092e\u0947\u0902 \u0939\u0941\u0908 \u092a\u094d\u0930\u0947\u0917\u0928\u0947\u091f\u0964 movie explained in Hindi _shorts _movies_tiktok(720P_HD).mp4",
+    "video_path": "data/sample_videos/10 \u0938\u093e\u0932 \u0915\u0940 \u0909\u092e\u094d\u0930 \u092e\u0947\u0902 \u0939\u0941\u0908 \u092a\u094d\u0930\u0947\u0917\u0928\u0947\u091f\u0964 movie explained in Hindi _shorts _movies_tiktok(720P_HD).mp4",
+    "status": "success",
+    "error": null,
+    "safe": true,
+    "genres": {
+      "drama": 0.32
+    },
+    "moods": {
+      "serious": 0.329,
+      "emotional": 0.48
+    },
+    "topics": [
+      "healthcare",
+      "family",
+      "medical"
+    ],
+    "keywords": [
+      "healthcare",
+      "family",
+      "medical",
+      "baar",
+      "kaili",
+      "hai",
+      "aur",
+      "thi",
+      "kapa",
+      "achanak"
+    ],
+    "objects": [
+      "person"
+    ],
+    "timings": {
+      "visual_s": 1.169,
+      "audio_s": 13.777,
+      "audio_extract_s": 0.152,
+      "audio_transcribe_s": 13.621,
+      "audio_features_s": 0.003,
+      "audio_classify_s": 0.0,
+      "text_s": 0.828,
+      "moderation_s": 0.693,
+      "embedding_s": 0.311,
+      "total_s": 16.778
+    }
+  },
+  {
+    "video_name": "\u0907\u0938 \u092e\u0939\u093f\u0932\u093e \u0915\u094b \u091d\u0942\u0920 \u092c\u094b\u0932\u0928\u093e \u092e\u0928\u093e \u0939\u0948\u0964_shorts(720P_HD).mp4",
+    "video_path": "data/sample_videos/\u0907\u0938 \u092e\u0939\u093f\u0932\u093e \u0915\u094b \u091d\u0942\u0920 \u092c\u094b\u0932\u0928\u093e \u092e\u0928\u093e \u0939\u0948\u0964_shorts(720P_HD).mp4",
+    "status": "success",
+    "error": null,
+    "safe": true,
+    "genres": {
+      "comedy": 0.32,
+      "entertainment": 0.301
+    },
+    "moods": {
+      "emotional": 0.351
+    },
+    "topics": [
+      "relationships",
+      "family",
+      "deception"
+    ],
+    "keywords": [
+      "relationships",
+      "family",
+      "deception"
+    ],
+    "objects": [
+      "person",
+      "cup",
+      "chair",
+      "dining table"
+    ],
+    "timings": {
+      "visual_s": 1.018,
+      "audio_s": 11.067,
+      "audio_extract_s": 0.133,
+      "audio_transcribe_s": 10.929,
+      "audio_features_s": 0.004,
+      "audio_classify_s": 0.0,
+      "text_s": 0.446,
+      "moderation_s": 0.69,
+      "embedding_s": 0.269,
+      "total_s": 13.49
+    }
+  },
+  {
+    "video_name": "download - 2023-08-09T020223.791.mp4",
+    "video_path": "data/sample_videos/download - 2023-08-09T020223.791.mp4",
+    "status": "success",
+    "error": null,
+    "safe": true,
+    "genres": {
+      "music": 0.395,
+      "entertainment": 0.34
+    },
+    "moods": {
+      "happy": 0.384
+    },
+    "topics": [
+      "bollywood"
+    ],
+    "keywords": [
+      "bollywood"
+    ],
+    "objects": [],
+    "timings": {
+      "visual_s": 1.044,
+      "audio_s": 3.839,
+      "audio_extract_s": 0.106,
+      "audio_transcribe_s": 3.731,
+      "audio_features_s": 0.002,
+      "audio_classify_s": 0.0,
+      "text_s": 0.374,
+      "moderation_s": 0.702,
+      "embedding_s": 0.254,
+      "total_s": 6.214
+    }
+  },
+  {
+    "video_name": "DHURANDHAR_Akshay_Khanna_Entry_Peak_Aura_Farming_dhurandhar_akshaykhanna_720P_5sec.mp4",
+    "video_path": "data/sample_videos/DHURANDHAR_Akshay_Khanna_Entry_Peak_Aura_Farming_dhurandhar_akshaykhanna_720P_5sec.mp4",
+    "status": "success",
+    "error": null,
+    "safe": true,
+    "genres": {
+      "entertainment": 0.338
+    },
+    "moods": {
+      "happy": 0.355
+    },
+    "topics": [
+      "concert",
+      "performance",
+      "music festival"
+    ],
+    "keywords": [
+      "concert",
+      "performance",
+      "music festival",
+      "pas",
+      "qui",
+      "vouze",
+      "sait",
+      "vous",
+      "pose",
+      "soit"
+    ],
+    "objects": [
+      "person",
+      "tie"
+    ],
+    "timings": {
+      "visual_s": 1.291,
+      "audio_s": 3.741,
+      "audio_extract_s": 0.086,
+      "audio_transcribe_s": 3.652,
+      "audio_features_s": 0.002,
+      "audio_classify_s": 0.0,
+      "text_s": 0.433,
+      "moderation_s": 0.699,
+      "embedding_s": 0.324,
+      "total_s": 6.487
+    }
+  }
+]
