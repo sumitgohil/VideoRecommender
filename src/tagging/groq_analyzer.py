@@ -65,68 +65,219 @@ class GroqTextAnalyzer:
 
         # Genre keywords for fallback classification
         self.genre_keywords = {
-            "music": ["music", "song", "singing", "concert", "band", "guitar",
-                     "piano", "singer", "album", "rhythm", "melody", "lyrics",
-                     "beat", "composition", "musical", "vocal", "audio"],
-            "news": ["news", "breaking", "report", "journalist", "update",
-                    "political", "election", "government", "world", "today",
-                    "headlines", "broadcast", "anchor", "reporter"],
-            "comedy": ["funny", "joke", "laugh", "hilarious", "comedy", "humor",
-                      "standup", "comedian", "parody", "satire", "prank",
-                      "humorous", "entertaining", "amusing"],
-            "sports": ["sport", "game", "score", "team", "player", "coach",
-                      "match", "championship", "win", "tournament", "athlete",
-                      "cricket", "football", "hockey", "kabaddi", "sports"],
-            "cooking": ["cook", "recipe", "ingredient", "food", "chef", "kitchen",
-                       "bake", "dish", "meal", "cooking", "restaurant", "cuisine",
-                       "delicious", "tasty", "flavor"],
-            "tech": ["tech", "software", "app", "computer", "phone", "device",
-                    "code", "programming", "digital", "internet", "gadget",
-                    "technology", "smartphone", "laptop", "review"],
-            "fitness": ["fitness", "workout", "exercise", "gym", "training",
-                       "muscle", "weight", "health", "cardio", "yoga",
-                       "exercise", "bodybuilding", "strength"],
-            "fashion": ["fashion", "style", "outfit", "wear", "clothing", "brand",
-                       "design", "model", "trend", "makeup", "beauty",
-                       "accessories", "stylish", "couture"],
-            "travel": ["travel", "trip", "vacation", "hotel", "flight", "beach",
-                      "destination", "tour", "adventure", "country", "visit",
-                      "explore", "journey", "holiday"],
-            "education": ["learn", "study", "course", "lesson", "student", "teacher",
-                         "school", "university", "education", "tutorial", "explain",
-                         "knowledge", "class", "training"],
-            "entertainment": ["movie", "film", "celebrity", "actor", "actress",
-                            "bollywood", "cinema", "show", "series", "drama",
-                            "entertainment", "webseries", "trailer"],
-            "lifestyle": ["lifestyle", "daily", "routine", "vlog", "day in life",
-                         "morning", "evening", "habits", "tips", "life hack"],
-            "devotional": ["god", "prayer", "temple", "worship", "spiritual",
-                          "devotional", "bhajan", "aarti", "pooja", "religious",
-                          "faith", "blessing", "mandir"],
+            # --- Entertainment & Pop Culture ---
+            "music": [
+                "music", "song", "singing", "concert", "band", "guitar", "piano", "singer", "album", 
+                "rhythm", "melody", "lyrics", "pop", "rock", "hip hop", "rap", "jazz", "classical", 
+                "blues", "metal", "indie", "folk", "edm", "electronic", "house", "techno", "remix", 
+                "cover", "acoustic", "live", "studio", "spotify", "soundcloud", "band", "orchestra", 
+                "violin", "drum", "bass", "vocal", "chart", "billboard", "grammy", "mtv"
+            ],
+            "movies_tv": [
+                "movie", "film", "cinema", "actor", "actress", "director", "trailer", "review", 
+                "scene", "plot", "twist", "hollywood", "bollywood", "netflix", "hbo", "disney", 
+                "series", "episode", "season", "tv show", "sitcom", "drama", "soap", "anime", 
+                "animation", "cartoon", "sequel", "prequel", "franchise", "blockbuster", "indie film", 
+                "documentary", "oscars", "emmy", "cast", "crew", "script", "screenplay"
+            ],
+            "gaming": [
+                "game", "gaming", "gamer", "video game", "play", "walkthrough", "gameplay", "let's play", 
+                "esports", "tournament", "competitive", "multiplayer", "coop", "fps", "rpg", "mmo", 
+                "moba", "rts", "nintendo", "playstation", "xbox", "pc", "steam", "console", "mobile game", 
+                "raid", "boss", "level", "achievement", "high score", "speedrun", "glitch", "nerf", "buff", 
+                "lore", "minecraft", "fortnite", "valorant", "league", "cod", "fifa", "pokemon"
+            ],
+            "comedy": [
+                "funny", "joke", "laugh", "hilarious", "comedy", "humor", "standup", "comedian", 
+                "parody", "satire", "sketch", "prank", "roast", "meme", "viral", "troll", "spoof", 
+                "slapstick", "ironic", "sarcastic", "witty", "pun", "dry humor", "improv", "snl"
+            ],
+
+            # --- Lifestyle & Hobbies ---
+            "food_cooking": [
+                "cook", "cooking", "recipe", "ingredient", "food", "chef", "kitchen", "bake", "baking", 
+                "dish", "meal", "restaurant", "cafe", "diner", "eat", "eating", "taste", "tasting", 
+                "yummy", "delicious", "gourmet", "vegan", "vegetarian", "keto", "paleo", "diet", 
+                "microwave", "grill", "bbq", "fry", "boil", "chop", "cut", "sous vide", "dessert", 
+                "cake", "pizza", "burger", "sushi", "steak", "meal prep", "mukbang", "foodie"
+            ],
+            "travel": [
+                "travel", "trip", "vacation", "holiday", "hotel", "flight", "airplane", "airport", 
+                "beach", "mountain", "destination", "tour", "adventure", "explore", "hike", "hiking", 
+                "camping", "backpack", "backpacking", "solo travel", "luxury travel", "budget travel", 
+                "guide", "tourist", "sightseeing", "landmark", "visa", "passport", "booking", 
+                "airbnb", "cruise", "road trip", "abroad", "europe", "asia", "usa"
+            ],
+            "fitness_health": [
+                "fitness", "workout", "exercise", "gym", "training", "muscle", "weight", "loss", "gain", 
+                "cardio", "yoga", "pilates", "crossfit", "calisthenics", "bodybuilding", "strength", 
+                "running", "jogging", "sprint", "marathon", "health", "healthy", "wellness", "diet", 
+                "nutrition", "protein", "supplement", "vitamin", "doctor", "medical", "medication", 
+                "hospital", "surgery", "therapy", "recovery", "mental health", "meditation", "sleep"
+            ],
+            "fashion_beauty": [
+                "fashion", "style", "outfit", "wear", "clothing", "brand", "design", "model", "trend", 
+                "makeup", "beauty", "cosmetic", "skincare", "routine", "haul", "lookbook", "ootd", 
+                "streetwear", "luxury", "handbag", "shoes", "sneakers", "jewelry", "accessory", 
+                "hair", "haircut", "hairstyle", "nail", "nail art", "perfume", "review", "tutorial", 
+                "glam", "tutorial", "transformation", "dermatology", "moisturizer", "serum"
+            ],
+            "diy_crafts": [
+                "diy", "do it yourself", "craft", "arts", "crafts", "tutorial", "how to", "hack", 
+                "life hack", "woodworking", "knitting", "sewing", "crochet", "embroidery", "painting", 
+                "drawing", "sketching", "sculpting", "origami", "home decor", "renovation", "repair", 
+                "fix", "build", "create", "handmade", "etsy", "material", "tool", "project"
+            ],
+            "pets_animals": [
+                "pet", "dog", "cat", "puppy", "kitten", "animal", "cute", "adorable", "vet", 
+                "zoo", "wildlife", "nature", "bird", "fish", "reptile", "hamster", "rabbit", 
+                "adoption", "rescue", "breed", "training", "trick", "feed", "grooming", "aquarium", 
+                "horse", "farm", "squirrel", "fox", "bear", "lion", "tiger"
+            ],
+
+            # --- Tech & Science ---
+            "tech": [
+                "tech", "technology", "software", "app", "application", "computer", "pc", "laptop", 
+                "phone", "smartphone", "iphone", "android", "device", "gadget", "code", "coding", 
+                "programming", "developer", "web", "internet", "wifi", "5g", "ai", "artificial intelligence", 
+                "robot", "drone", "vr", "ar", "virtual reality", "setup", "desk", "keyboard", "mouse", 
+                "monitor", "review", "unboxing", "spec", "benchmark", "comparison", "deal", "buy"
+            ],
+            "science": [
+                "science", "physics", "chemistry", "biology", "space", "universe", "nasa", "planet", 
+                "star", "galaxy", "earth", "nature", "experiment", "lab", "research", "study", 
+                "theory", "quantum", "atom", "energy", "engineering", "math", "mathematics", 
+                "discovery", "innovation", "future", "history", "evolution", "anatomy", "psychology"
+            ],
+            "automotive": [
+                "car", "cars", "auto", "automotive", "vehicle", "drive", "driver", "driving", "race", 
+                "racing", "motorcycle", "bike", "truck", "suv", "sedan", "sports car", "supercar", 
+                "tesla", "ev", "electric vehicle", "mechanic", "repair", "engine", "motor", "speed", 
+                "test drive", "review", " modified", "custom", "offroad", "rally", "f1", "formula 1"
+            ],
+
+            # --- Information & Society ---
+            "news_politics": [
+                "news", "breaking news", "update", "report", "journalist", "media", "press", 
+                "political", "politics", "election", "vote", "government", "law", "policy", 
+                "president", "senate", "congress", "parliament", "debate", "speech", "scandal", 
+                "economy", "market", "protest", "war", "conflict", "world", "global", "crisis", 
+                "justice", "court", "supreme court", "police", "crime"
+            ],
+            "business_finance": [
+                "business", "money", "finance", "invest", "investment", "investing", "stock", "market", 
+                "trading", "crypto", "bitcoin", "blockchain", "entrepreneur", "startup", "company", 
+                "ceo", "leadership", "management", "marketing", "sales", "economy", "real estate", 
+                "passive income", "side hustle", "career", "job", "resume", "interview", "salary", 
+                "budget", "save", "debt", "loan", "bank", "credit", "tax"
+            ],
+            "education": [
+                "learn", "learning", "study", "studying", "course", "lesson", "student", "teacher", 
+                "school", "university", "college", "education", "tutorial", "guide", "tips", "how to", 
+                "explain", "definition", "history", "geography", "english", "math", "science", 
+                "online course", "udemy", "coursera", "skillshare", "homework", "exam", "test", 
+                "quiz", "brain", "knowledge", "fact", "trivia"
+            ],
+            "vlogging": [
+                "vlog", "vlogger", "daily vlog", "vlogmas", "day in my life", "routine", "morning routine", 
+                "night routine", "storytime", "q&a", "questions", "answers", "challenge", "tag", 
+                "collab", "meet", "life", "personal", "home", "room", "tour", "house tour", 
+                "apartment", "family", "friend", "boyfriend", "girlfriend", "spouse", "relationship"
+            ],
+
+            # --- Specialized/Niche ---
+            "asmr": [
+                "asmr", "satisfying", "tingle", "relaxation", "sleep", "whisper", "tapping", "scratching", 
+                "slime", "soap cutting", "kinetic sand", "rain", "nature sounds", "brown noise", 
+                "white noise", "trigger", "visual asmr", "roleplay", "massage"
+            ],
+            "true_crime": [
+                "true crime", "murder", "mystery", "detective", "fbi", "police", "investigation", 
+                "case", "file", "evidence", "court", "trial", "verdict", "jail", "prison", "criminal", 
+                "serial killer", "missing", "disappeared", "unsolved", "solved", "documentary"
+            ]
         }
 
-        # Mood keywords for India-specific content
+        # Mood keywords
         self.mood_keywords = {
-            "happy": ["happy", "joy", "smile", "laugh", "fun", "excited",
-                     "wonderful", "amazing", "great", "celebrate", "festive",
-                     "masti", "maza"],
-            "emotional": ["emotional", "touching", "moving", "heart", "tears",
-                         "sentimental", "emotional", "feelings", "bhavna",
-                         "dil", "yaad"],
-            "inspirational": ["inspire", "motivate", "dream", "believe", "success",
-                             "achieve", "goal", "overcome", "strength", "courage",
-                             "motivational", "safalta", "himmat"],
-            "exciting": ["exciting", "thrill", "adrenaline", "action", "intense",
-                        "dramatic", "suspense", "climax", "shocking", "thriller"],
-            "relaxed": ["calm", "peaceful", "relax", "chill", "quiet", "gentle",
-                       "soothing", "meditation", "zen", "shanti"],
-            "romantic": ["love", "romance", "heart", "pyaar", "ishq", "romantic",
-                        "relationship", "dating", "proposal", "wedding"],
-            "serious": ["serious", "important", "issue", "problem", "concern",
-                       "gravity", "intense", "meaningful"],
+            "happy_upbeat": [
+                "happy", "joy", "joyful", "cheerful", "upbeat", "positive", "fun", "excited", 
+                "amazing", "great", "wonderful", "best", "awesome", "cool", "epic", "win", 
+                "celebrate", "party", "dance", "smile", "laugh", "hilarious", "feel good", 
+                "cute", "adorable", " wholesome", "uplifting", "optimistic", "bright", "sunny"
+            ],
+            "sad_melancholic": [
+                "sad", "cry", "crying", "tears", "depressed", "depressing", "heartbreak", "broken", 
+                "lonely", "alone", "grief", "mourn", "sorrow", "pain", "hurt", "melancholy", 
+                "blue", "somber", "tragic", "loss", "miss", "missing", "goodbye", "farewell", 
+                "emotional", "touching", "moving", "poignant", "tearjerker", "bleak"
+            ],
+            "energetic_hype": [
+                "energy", "energetic", "hype", "lit", "turnt", "intense", "crazy", "wild", "fast", 
+                "loud", "banger", "beast", "beast mode", "power", "strong", "shred", "rip", 
+                "sprint", "explosion", "fire", "slay", "crush", "smash", "workout", "pump", 
+                "adrenaline", "action", "extreme", "stunt"
+            ],
+            "relaxed_chill": [
+                "calm", "relax", "relaxing", "chill", "chilling", "chillout", "peaceful", "quiet", 
+                "gentle", "soft", "soothing", "meditation", "zen", "mindful", "slow", "easy", 
+                "breeze", "cozy", "comfortable", "lo-fi", "ambient", "background", "sleep", 
+                "lullaby", "rain", "nature"
+            ],
+            "romantic_intimate": [
+                "love", "romantic", "romance", "date", "dating", "relationship", "couple", "valentine", 
+                "wedding", "marriage", "proposal", "kiss", "cute couple", "goals", "heart", 
+                "emotional love", "sentimental", "affection", "passion", "intimate", "beautiful", 
+                "soulmate", "crush", "flirt"
+            ],
+            "scary_thrilling": [
+                "scary", "horror", "terrifying", "fear", "creepy", "spooky", "haunted", "ghost", 
+                "paranormal", "scream", "nightmare", "halloween", "dark", "evil", "kill", "death", 
+                "shocking", "jumpscare", "thriller", "suspense", "mystery", "tension", "nervous", 
+                "anxious", "panic", "chase", "survival"
+            ],
+            "inspirational_motivational": [
+                "inspire", "inspirational", "motivation", "motivational", "motivate", "success", 
+                "believe", "dream", "goal", "achieve", "achievement", "winner", "champion", 
+                "overcome", "struggle", "grind", "hustle", "focus", "discipline", "advice", 
+                "wisdom", "life lesson", "speech", "ted talk", "mentor", "coach", "growth"
+            ],
+            "funny_comedic": [
+                "funny", "hilarious", "comedy", "joke", "humor", "laugh", "lol", "lmao", "comedian", 
+                "skit", "prank", "fail", "epic fail", "win", "ironic", "sarcastic", "meme", 
+                "viral", "troll", "goofy", "silly", "dumb", "weird", "ridiculous", "entertaining"
+            ],
+            "angry_aggressive": [
+                "angry", "rage", "furious", "mad", "hate", "destroy", "break", "smash", "fight", 
+                "argument", "debate", "roast", "diss", "aggressive", "violent", "hard", "core", 
+                "revenge", "justice", "rant", "complaint", "problem", "issue"
+            ],
+            "curious_intellectual": [
+                "interesting", "weird", "fact", "facts", "did you know", "science", "explain", 
+                "how it works", "why", "theory", "conspiracy", "secret", "hidden", "truth", 
+                "bizarre", "strange", "odd", "mind blowing", "brain", "smart", "genius", 
+                "history", "educational", "learn", "study", "analysis", "deep dive"
+            ],
+            "nostalgic": [
+                "nostalgia", "nostalgic", "retro", "classic", "vintage", "old school", "memories", 
+                "childhood", "90s", "80s", "00s", "remember", "throwback", "tbt", "history", 
+                "past", "years ago", "legend", "forgotten"
+            ],
+            "focused_productive": [
+                "focus", "productive", "work", "study", "deep work", "flow state", "timer", 
+                "pomodoro", "getting things done", "gtd", "planner", "organization", "clean", 
+                "tidy", "routine", "discipline"
+            ],
+            "aesthetic_visual": [
+                "aesthetic", "satisfying", "visuals", "cinematic", "beautiful", "gorgeous", 
+                "pretty", "cinematography", "editing", "vfx", "colorful", "vibrant", "dark moody", 
+                "composition", "photography", "art", "design", "minimalist"
+            ]
         }
 
-    async def classify_content(
+        
+    
+    def classify_content_sync(
         self,
         transcript: str,
         captions: Optional[str] = None,
@@ -199,6 +350,21 @@ Rules:
             logger.error(f"Groq classification error: {e}")
             return self._fallback_classify(transcript)
 
+    async def classify_content(
+        self,
+        transcript: str,
+        captions: Optional[str] = None,
+        use_fast_model: bool = False
+    ) -> Dict[str, Any]:
+        """
+        Async wrapper for compatibility with existing call sites.
+        """
+        return self.classify_content_sync(
+            transcript=transcript,
+            captions=captions,
+            use_fast_model=use_fast_model
+        )
+
     def _fallback_classify(self, text: str) -> Dict[str, Any]:
         """Fallback keyword-based classification."""
         text_lower = text.lower()
@@ -255,7 +421,7 @@ Rules:
             "region": "india"
         }
 
-    async def extract_keywords(
+    def extract_keywords_sync(
         self,
         text: str,
         max_keywords: int = 10
@@ -277,7 +443,8 @@ Rules:
 
 Text: {text[:500]}
 
-Return ONLY a JSON array: ["keyword1", "keyword2", ...]
+Return ONLY a JSON object in this format:
+{{"keywords": ["keyword1", "keyword2", ...]}}
 
 Focus on: people, places, topics, brands, events."""
 
@@ -291,17 +458,31 @@ Focus on: people, places, topics, brands, events."""
             )
 
             result = json.loads(response.choices[0].message.content)
-            keywords = result.get("keywords", [])
+            keywords = []
+            if isinstance(result, dict):
+                keywords = result.get("keywords", [])
+            elif isinstance(result, list):
+                keywords = result
 
             # Ensure we return a list
             if isinstance(keywords, list):
-                return keywords[:max_keywords]
+                return [str(k).strip() for k in keywords if str(k).strip()][:max_keywords]
 
             return []
 
         except Exception as e:
             logger.error(f"Keyword extraction error: {e}")
             return self._extract_keywords_fallback(text, max_keywords)
+
+    async def extract_keywords(
+        self,
+        text: str,
+        max_keywords: int = 10
+    ) -> List[str]:
+        """
+        Async wrapper for compatibility with existing call sites.
+        """
+        return self.extract_keywords_sync(text=text, max_keywords=max_keywords)
 
     def _extract_keywords_fallback(self, text: str, max_keywords: int) -> List[str]:
         """Fallback keyword extraction."""

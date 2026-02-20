@@ -17,11 +17,16 @@ moviepy>=1.0.3
 # Audio Processing
 librosa>=0.10.0
 openai-whisper>=20231117
+faster-whisper>=1.1.1
 pydub>=0.25.0
 
 # NLP
 openai>=1.12.0
 spacy>=3.8.0
+
+# Object Detection
+ultralytics>=8.0.0
+onnxruntime>=1.16.0
 
 # Vector & Feature Stores
 qdrant-client==1.11.0
@@ -52,3 +57,49 @@ pillow>=10.0.0
 pytest>=8.0.0
 pytest-asyncio>=0.23.0
 httpx>=0.27.0
+
+# ============================================================================
+# Production Ready Dependencies (Optional)
+# ============================================================================
+
+# Authentication & Security
+# pyjwt>=2.8.0              # JWT token generation/validation
+# passlib[bcrypt]>=1.7.4    # Password hashing
+# python-multipart>=0.0.9   # Form data parsing
+
+# Error Tracking & Monitoring
+# sentry-sdk>=1.40.0         # Error tracking
+# opentelemetry-api>=1.20.0  # Distributed tracing
+# opentelemetry-sdk>=1.20.0   # OpenTelemetry instrumentation
+# opentelemetry-instrumentation-fastapi>=0.40b0
+# opentelemetry-instrumentation-redis>=0.40b0
+
+# Enhanced NLP (Optional)
+# textacy>=0.11.0             # Advanced text processing
+# pytextrance>=0.7.0          # Text extraction
+
+# Face Recognition (Optional)
+# deepface>=0.0.79            # Face detection and recognition
+# mtcnn>=0.1.0                # Multi-task CNN for face detection
+
+# OCR (Optional)
+# pytesseract>=0.3.10          # Text extraction from images
+
+# Async Task Queue (Optional)
+# celery>=5.3.0                # Distributed task queue
+# celery[redis]>=5.3.0         # Redis broker for Celery
+
+# API Rate Limiting (Optional)
+# slowapi>=0.1.9               # Rate limiting for FastAPI
+
+# Database (Optional)
+# asyncpg>=0.29.0              # Async PostgreSQL
+# sqlalchemy>=2.0.0            # SQL toolkit
+# alembic>=1.12.0               # Database migrations
+
+# Load Testing (Optional)
+# locust>=2.15.0                # Load testing framework
+
+# Data Validation (Optional)
+# pydantic-settings>=2.0.0     # Settings management
+# email-validator>=2.0.0        # Email validation

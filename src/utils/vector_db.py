@@ -1,5 +1,6 @@
 """Vector database client for Qdrant."""
 from typing import List, Dict, Any, Optional, Tuple
+import uuid
 from qdrant_client import QdrantClient, models
 from qdrant_client.models import Distance, VectorParams, PointStruct, Filter
 import numpy as np
@@ -16,6 +17,9 @@ class VectorDBClient:
     # Collection names
     VIDEOS_COLLECTION = "videos"
     USERS_COLLECTION = "users"
+    USER_INTERACTIONS_COLLECTION = "user_interactions"
+    ITEM_SIMILARITIES_COLLECTION = "item_similarities"
+    USER_SIMILARITIES_COLLECTION = "user_similarities"
 
     def __init__(
         self,
@@ -68,6 +72,62 @@ class VectorDBClient:
             )
             logger.info(f"Created collection: {self.USERS_COLLECTION}")
 
+        # User interactions collection
+        if not self.client.collection_exists(self.USER_INTERACTIONS_COLLECTION):
+            self.client.create_collection(
+                collection_name=self.USER_INTERACTIONS_COLLECTION,
+                vectors_config=VectorParams(
+                    size=config.embedding_dim,
+                    distance=Distance.COSINE
+                )
+            )
+            logger.info(f"Created collection: {self.USER_INTERACTIONS_COLLECTION}")
+
+        # Item similarities collection
+        if not self.client.collection_exists(self.ITEM_SIMILARITIES_COLLECTION):
+            self.client.create_collection(
+                collection_name=self.ITEM_SIMILARITIES_COLLECTION,
+                vectors_config=VectorParams(
+                    size=config.embedding_dim,
+                    distance=Distance.COSINE
+                )
+            )
+            logger.info(f"Created collection: {self.ITEM_SIMILARITIES_COLLECTION}")
+
+        # User similarities collection
+        if not self.client.collection_exists(self.USER_SIMILARITIES_COLLECTION):
+            self.client.create_collection(
+                collection_name=self.USER_SIMILARITIES_COLLECTION,
+                vectors_config=VectorParams(
+                    size=config.embedding_dim,
+                    distance=Distance.COSINE
+                )
+            )
+            logger.info(f"Created collection: {self.USER_SIMILARITIES_COLLECTION}")
+
+    @staticmethod
+    def _normalize_embedding_dim(embedding: np.ndarray) -> np.ndarray:
+        """Resize embedding to configured dimension (truncate or zero-pad)."""
+        arr = np.asarray(embedding, dtype=float).reshape(-1)
+        target_dim = config.embedding_dim
+        if arr.shape[0] == target_dim:
+            return arr
+        if arr.shape[0] > target_dim:
+            return arr[:target_dim]
+        padded = np.zeros(target_dim, dtype=float)
+        padded[:arr.shape[0]] = arr
+        return padded
+
+    @staticmethod
+    def to_point_id(external_id: str) -> str:
+        """Convert any string ID to a Qdrant-compatible point ID."""
+        try:
+            # Preserve already valid UUID IDs as-is.
+            return str(uuid.UUID(str(external_id)))
+        except (ValueError, TypeError, AttributeError):
+            # Deterministic UUID for arbitrary string IDs.
+            return str(uuid.uuid5(uuid.NAMESPACE_URL, str(external_id)))
+
     def upsert_video(
         self,
         video_id: str,
@@ -86,17 +146,21 @@ class VectorDBClient:
             True if successful
         """
         try:
+            payload = dict(payload or {})
+            normalized_video_id = str(video_id)
+            payload.setdefault("video_id", normalized_video_id)
+            embedding = self._normalize_embedding_dim(embedding)
             self.client.upsert(
                 collection_name=self.VIDEOS_COLLECTION,
                 points=[
                     PointStruct(
-                        id=video_id,
+                        id=self.to_point_id(normalized_video_id),
                         vector=embedding.tolist(),
                         payload=payload
                     )
                 ]
             )
-            logger.debug(f"Upserted video: {video_id}")
+            logger.debug(f"Upserted video: {normalized_video_id}")
             return True
         except Exception as e:
             logger.error(f"Failed to upsert video {video_id}: {e}")
@@ -120,11 +184,14 @@ class VectorDBClient:
             True if successful
         """
         try:
+            payload = dict(payload or {})
+            payload.setdefault("user_id", user_id)
+            embedding = self._normalize_embedding_dim(embedding)
             self.client.upsert(
                 collection_name=self.USERS_COLLECTION,
                 points=[
                     PointStruct(
-                        id=user_id,
+                        id=self.to_point_id(user_id),
                         vector=embedding.tolist(),
                         payload=payload
                     )
@@ -191,7 +258,7 @@ class VectorDBClient:
         try:
             results = self.client.retrieve(
                 collection_name=self.VIDEOS_COLLECTION,
-                ids=[video_id],
+                ids=[self.to_point_id(video_id)],
                 with_payload=True,
                 with_vectors=True
             )
@@ -205,7 +272,7 @@ class VectorDBClient:
         try:
             results = self.client.retrieve(
                 collection_name=self.USERS_COLLECTION,
-                ids=[user_id],
+                ids=[self.to_point_id(user_id)],
                 with_payload=True,
                 with_vectors=True
             )
@@ -245,7 +312,7 @@ class VectorDBClient:
         try:
             self.client.delete(
                 collection_name=self.VIDEOS_COLLECTION,
-                points_selector=[video_id]
+                points_selector=[self.to_point_id(video_id)]
             )
             logger.info(f"Deleted video: {video_id}")
             return True

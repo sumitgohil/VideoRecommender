@@ -57,6 +57,8 @@ services:
       context: ..
       dockerfile: docker/Dockerfile
     container_name: videorecommender_api
+    env_file:
+      - ../.env
     ports:
       - "8000:8000"
     depends_on:
@@ -70,10 +72,29 @@ services:
       - GROQ_API_KEY=${GROQ_API_KEY:-}
       - OPENAI_API_KEY=${OPENAI_API_KEY:-}
       - ENVIRONMENT=development
+      - ENABLE_ENHANCED_VISUAL=false
+      - ENABLE_ENHANCED_AUDIO=false
+      - ENABLE_CONTENT_UNDERSTANDING=false
+      - ENABLE_VIDEO_QUALITY=false
+      - ENABLE_OBJECT_DETECTION=true
+      - YOLO_MAX_FRAMES=2
+      - AUDIO_MAX_DURATION_SECONDS=60
+      - AUDIO_FEATURE_MAX_DURATION_SECONDS=20
+      - ENABLE_AUDIO_TEMPO_ESTIMATION=false
+      - TRANSCRIPTION_BACKEND=auto
+      - FASTER_WHISPER_MODEL_SIZE=base
+      - FASTER_WHISPER_COMPUTE_TYPE=int8
+      - FASTER_WHISPER_CPU_THREADS=2
+      - LAZY_LOAD_TAGGING_MODELS=true
+      - PRELOAD_CONTENT_MODERATOR=false
+      - ENABLE_ASYNC_TASK_QUEUE=true
+      - TASK_QUEUE_WORKERS=2
+      - ENABLE_RECOMMENDATION_CACHE=true
+      - RECOMMENDATION_CACHE_TTL=180
     volumes:
       - ../:/app
       - ../data:/app/data
-    command: uvicorn src.api.main:app --host 0.0.0.0 --port 8000 --reload
+    command: uvicorn src.api.main:app --host 0.0.0.0 --port 8000
     networks:
       - videorecommender_network
 
@@ -82,6 +103,8 @@ services:
       context: ..
       dockerfile: docker/Dockerfile
     container_name: videorecommender_worker
+    env_file:
+      - ../.env
     depends_on:
       - qdrant
       - redis
@@ -92,12 +115,33 @@ services:
       - DATABASE_URL=postgresql://admin:secret123@postgres:5432/videorecommender
       - GROQ_API_KEY=${GROQ_API_KEY:-}
       - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+      - ENABLE_ENHANCED_VISUAL=false
+      - ENABLE_ENHANCED_AUDIO=false
+      - ENABLE_CONTENT_UNDERSTANDING=false
+      - ENABLE_VIDEO_QUALITY=false
+      - ENABLE_OBJECT_DETECTION=true
+      - YOLO_MAX_FRAMES=2
+      - AUDIO_MAX_DURATION_SECONDS=60
+      - AUDIO_FEATURE_MAX_DURATION_SECONDS=20
+      - ENABLE_AUDIO_TEMPO_ESTIMATION=false
+      - TRANSCRIPTION_BACKEND=auto
+      - FASTER_WHISPER_MODEL_SIZE=base
+      - FASTER_WHISPER_COMPUTE_TYPE=int8
+      - FASTER_WHISPER_CPU_THREADS=2
+      - LAZY_LOAD_TAGGING_MODELS=true
+      - PRELOAD_CONTENT_MODERATOR=false
+      - ENABLE_ASYNC_TASK_QUEUE=true
+      - TASK_QUEUE_WORKERS=2
+      - ENABLE_RECOMMENDATION_CACHE=true
+      - RECOMMENDATION_CACHE_TTL=180
     volumes:
       - ../:/app
       - ../data:/app/data
     command: python -m src.ingestion.batch_processor
     networks:
       - videorecommender_network
+    profiles:
+      - worker
 
   # ============ Monitoring (Optional) ============
   prometheus:
